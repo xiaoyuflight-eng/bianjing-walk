@@ -213,3 +213,103 @@ body:not(.touchMode) #touchPad,body:not(.walkMode) #touchPad{display:none}
  .walkMode .toptools button{width:28px}
 }
 @media(prefers-reduced-motion:reduce){#stick span,#touchPad button{transition:none}}
+/* Four seasons & walker instruments. The map is fixed north, the field of view follows the camera. */
+#seasons{position:absolute;right:var(--edge);top:calc(max(var(--edge),env(safe-area-inset-top)) + 60px);display:flex;padding:4px;gap:1px}
+#seasons button{height:34px;min-width:42px;gap:3px;border-radius:8px;font:600 14px var(--serif)}
+#seasons svg{width:15px;height:15px}
+#seasons [aria-pressed=true]{background:#f3e6c9;color:#303d32}
+#seasons [data-season="0"][aria-pressed=true] svg{color:#577747}
+#seasons [data-season="1"][aria-pressed=true] svg{color:#b36424}
+#seasons [data-season="2"][aria-pressed=true] svg{color:#a54624}
+#seasons [data-season="3"][aria-pressed=true] svg{color:#48697f}
+.planMode #seasons,.planMode #actionState,.reading #seasons{display:none}
+#trayCompact{display:flex;gap:3px;align-items:center;padding:5px;white-space:nowrap}
+#trayCompact button,.walkMode #trayCompact #allSmall{border-radius:8px;padding:0 15px;height:39px;min-width:39px;gap:8px;letter-spacing:.03em;font-size:14px}
+#trayCompact svg,.walkMode #trayCompact #allSmall svg{width:18px;height:18px;color:var(--gold)}
+#trayCompact [aria-pressed=true]{color:var(--cream);background:#e3c17d26}
+#trayCompact #fly[aria-pressed=true]{background:#e4efea;color:#163f40}
+#trayCompact #fly[aria-pressed=true] svg{color:#31767a}
+body:not(.walkMode) #perspective,body:not(.walkMode) #fly{display:none}
+#actionState{position:absolute;left:50%;top:calc(var(--in-t) + 65px);transform:translateX(-50%);font:600 14px var(--serif);letter-spacing:.13em;border-radius:6px;padding:8px 13px;background:#132320ba;box-shadow:inset 0 0 0 1px #f3d69730;pointer-events:none;white-space:nowrap}
+#radar{position:absolute;bottom:var(--in-b);left:var(--in-l);display:flex;flex-direction:column;gap:0;--size:clamp(128px,13.7vw,181px);filter:drop-shadow(0 3px 9px #0c181987)}
+#roundMap{position:relative;width:var(--size);height:var(--size);overflow:hidden;border:4px solid #182824e8;border-radius:50%;background:#465951;box-shadow:0 0 0 1px #ffedc991}
+#roundMap:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffedc9a0,inset 0 0 20px 4px #0a171db8;border-radius:50%}
+#radarMap{display:block;width:100%;height:100%}
+#mapN{position:absolute;left:50%;transform:translateX(-50%);top:0;border-radius:0 0 9px 9px;color:var(--cream);font:600 11px var(--serif);background:#14221ed9;padding:3px 6px 4px;z-index:1}
+#locality{position:relative;margin-top:-14px;font:600 14px var(--serif);letter-spacing:.12em;padding:5px 14px 6px;border:1px solid #f4d89787;border-radius:7px;background:#172a24f5;color:#f7e7c5}
+#radar:hover #locality{background:#893d2c}
+#you{position:absolute;pointer-events:none;color:#fff;z-index:2;display:grid;justify-items:center;gap:6px;transform:translate(-50%,-10px)}
+#you i{display:block;background:#ae412f;box-shadow:0 1px 6px #141d22;border:3px solid #fff8e7;width:20px;height:20px;border-radius:50%}
+#you span{color:#fff4dc;background:#913b28;border-radius:5px;padding:2px 8px;font-size:13px;white-space:nowrap}
+#touchPad #descend{right:calc(var(--in-r) + 3px);bottom:calc(var(--floor) + var(--action) + 14px);width:calc(var(--action) - 5px);height:calc(var(--action) - 5px)}
+#touchPad #jump.held,#touchPad #descend.held{background:#f4e6c8eb}
+#guide .lookChoice{border:0;padding-top:0;margin:16px 0}
+#guide .lookChoice input{accent-color:#386655}
+.walkMode #walkHint{bottom:calc(var(--in-b) + 62px)}
+.walkMode:not(.touchMode) #walkHint{max-width:calc(100% - min(30vw,390px));}
+.walkMode #toast{top:26%;white-space:nowrap}
+.walkMode #seasons{right:var(--in-r);top:calc(var(--in-t) + 61px)}
+.walkMode.touchMode #navigator{top:calc(var(--in-t) + 116px)}
+.walkMode.touchMode #radar{bottom:calc(var(--in-b) + 168px);--size:108px}
+@media(max-width:820px),(max-height:580px){
+ #seasons,.walkMode #seasons{top:calc(max(var(--edge),env(safe-area-inset-top)) + 105px);padding:3px;gap:0}
+ #seasons button{min-width:34px;width:34px;height:32px}
+ #seasons button svg{display:none}
+ .walkMode.touchMode #navigator{top:calc(var(--in-t) + 154px)}
+ .walkMode.touchMode #trayCompact #allSmall,.walkMode.touchMode #trayCompact button{padding:0 9px;min-width:34px;height:34px;font-size:12px;gap:5px}
+ .walkMode:not(.touchMode) #radar{--size:104px}
+ .walkMode.touchMode #actionState{top:calc(var(--in-t) + 154px);font-size:12px}
+ #loading.fineLoad{top:172px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .walkMode #trayCompact,.walkMode.touchMode #trayCompact{top:calc(var(--in-t) + 105px);bottom:auto;left:var(--in-l);transform:none;gap:2px;padding:3px}
+ .walkMode #trayCompact button,.walkMode #trayCompact #allSmall{min-width:34px;width:36px;height:32px;padding:0}
+ .walkMode #trayCompact button span{display:none}
+ .walkMode #radar,.walkMode.touchMode #radar{--size:86px;bottom:calc(var(--in-b) + clamp(140px,18vh,172px));left:calc(var(--in-l) + 5px)}
+ .walkMode #roundMap{border-width:3px}
+ #locality{padding:4px 8px;margin-top:-9px;font-size:11px}#mapN{font-size:9px}
+ .walkMode.touchMode #walkHint{bottom:calc(var(--in-b) + 14px);padding:6px 10px;font-size:11px}
+ #touchPad{--floor:calc(var(--in-b) + 38px)}
+ .walkMode.touchMode #radar{bottom:calc(var(--in-b) + 166px)}
+ .walkMode #toast{top:35%;font-size:12px;white-space:normal;width:max-content}
+ .walkMode:not(.touchMode) #walkHint{bottom:var(--in-b);max-width:calc(100% - 105px)}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #seasons,.walkMode #seasons{top:calc(var(--in-t,14px) + 52px)}
+ #seasons button{width:32px;min-width:32px;height:30px}
+ .walkMode.touchMode #navigator{top:calc(var(--in-t) + 96px)}
+ .walkMode.touchMode #radar{--size:76px;bottom:calc(var(--in-b) + clamp(102px,31vh,136px));left:calc(var(--in-l) + 18px)}
+ .walkMode.touchMode #roundMap{border-width:3px}
+ #mapN{font-size:9px;padding:0 4px 2px}#locality{font-size:10px;padding:2px 6px;margin-top:-6px}
+ .walkMode.touchMode #actionState{top:calc(var(--in-t) + 52px)}
+ .walkMode.touchMode #walkHint{bottom:calc(var(--in-b) + 50px);font-size:11px}
+ .walkMode.touchMode #trayCompact{top:auto;bottom:var(--in-b);left:50%;transform:translateX(-50%)}
+ .walkMode.touchMode #trayCompact span{display:none}
+ .walkMode.touchMode #trayCompact{gap:4px;padding:3px}
+ .walkMode #toast{top:36%;font-size:12px}
+ #loading.fineLoad{top:75px}
+}
+@media(max-height:414px) and (orientation:landscape){
+ .walkMode.touchMode #navigator{top:calc(var(--in-t) + 94px);gap:4px}
+ .walkMode.touchMode #navigator #north,.walkMode.touchMode #navigator #reset{width:36px;height:36px}
+ .walkMode.touchMode #trayCompact button,.walkMode.touchMode #trayCompact #allSmall{width:39px}
+}
+@media(max-height:340px) and (orientation:landscape){
+ .walkMode.touchMode #radar{--size:63px}
+ .walkMode.touchMode #navigator{left:calc(var(--in-l) + 54px);right:auto;top:var(--in-t)}
+}
+body.clean #you{display:none}
+.walkMode #jumpText{font-size:12px}
+#seasons button:hover:not([aria-pressed=true]){background-color:#fff3d920}
+#seasons button[aria-pressed=true]:hover{color:#242c21;background:#f9eed9}
+@media(min-width:821px) and (min-height:581px){
+#seasons button{min-width:49px;gap:5px}
+#seasons{gap:2px}
+}
+#journeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+#journeys button{font-size:15px;background:#eee9db;border:1px solid #dbd1b9;border-radius:8px;height:46px}
+#journeys svg{color:#954d33}
+#journeys button:hover,#journeys button:focus-visible{background:#203632;color:#fff7dc}
+#journeys button:hover svg,#journeys button:focus-visible svg{color:#ecc382}
+@media(max-width:550px){#journeys{gap:5px;margin-top:16px}#journeys button{font-size:13px;gap:3px;height:41px}#journeys svg{width:16px}}
+@media(max-width:370px){#journeys button{flex-direction:column;height:57px}}
