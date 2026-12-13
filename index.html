@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#252c29">
+<title>清明上河图 · 汴京漫游</title>
+<meta name="description" content="自由漫游北宋汴京的三维重建场景，穿过虹桥，沿汴河探访茶坊、酒楼和城内街巷。">
+<link rel="icon" href="seal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" aria-label="汴京三维地图">
+ <canvas id="world" aria-label="三维场景。拖动旋转，滚动缩放，双击查看细节。"></canvas>
+ <img id="splash" alt="汴河与虹桥" src="cover.webp" fetchpriority="high">
+ <div id="aerial" hidden><img id="ortho" src="mini.webp" alt="汴京与两岸正射地图" draggable="false"></div>
+ <div class="shade"></div>
+ <div id="labels"></div>
+ <div id="loading"><div><span id="note">正在铺开汴京街巷</span><span id="percent"></span></div><div class="track"><div id="fill"></div></div></div>
+</main>
+<header>
+ <button id="brand" aria-label="返回虹桥全景"><img src="seal.svg" alt=""><div><h1>清明上河图</h1><span>北宋汴京 · 三维漫游</span></div></button>
+ <div class="toptools glass">
+ <button id="sound" data-icon="mute" title="打开环境声" aria-label="打开环境声"></button>
+ <button id="tags" data-icon="pin" title="隐藏地标" aria-label="隐藏地标" aria-pressed="true"></button>
+ <button id="share" data-icon="share" title="分享当前视角" aria-label="分享当前视角"></button>
+ <button id="help" data-icon="help" title="浏览指南" aria-label="浏览指南"></button>
+ <button id="full" data-icon="full" title="全屏" aria-label="全屏"></button>
+ </div>
+</header>
+<div id="modes" class="glass">
+ <button id="plan" data-icon="map">俯瞰地图</button><button id="orbit" data-icon="cube" aria-pressed="true">三维探索</button><button id="walk" data-icon="walk">自由行走</button>
+</div>
+<div id="navigator">
+ <button id="north" class="glass" aria-label="朝北" title="朝北"><span>北</span><svg id="needle" viewBox="0 0 28 34"><path d="M14 1L24 31 14 25 4 31Z" fill="#f4ece0"/><path d="M14 1L24 31 14 25Z" fill="#bf5239"/></svg></button>
+ <div class="glass zoomer"><button id="inc" data-icon="plus" aria-label="放大" title="放大"></button><button id="dec" data-icon="minus" aria-label="缩小" title="缩小"></button></div>
+ <button id="reset" class="glass" data-icon="reset" aria-label="复位" title="复位"></button>
+</div>
+<button id="minimap" class="glass" title="打开俯瞰地图" aria-label="打开俯瞰地图">
+ <div class="overview"><img src="mini.webp" alt=""><div id="cone"></div></div>
+ <div><span>全境地图</span><i data-icon="enlarge"></i></div>
+</button>
+<div id="walkHint" class="glass" hidden role="status">
+ <div class="keyGuide">
+  <span><kbd>WASD</kbd> 或方向键移动</span>
+  <span><kbd>Shift</kbd> 加速</span>
+  <span><kbd>Space</kbd> 跳跃</span>
+  <span>拖动环顾</span>
+ </div>
+ <div class="touchGuide"><span>推过摇杆外圈快跑</span><span>滑屏或拖动加速键环顾</span></div>
+</div>
+<div id="touchPad" hidden role="group" aria-label="行走操作">
+ <div id="stick" role="group" aria-label="移动摇杆，拖动选择方向，松开停止">
+  <svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M45 13l5-4 5 4M87 45l4 5-4 5M55 87l-5 4-5-4M13 55l-4-5 4-5"/>
+   <circle cx="50" cy="50" r="33.5" opacity=".35" stroke-width=".8"/>
+  </svg><span></span>
+ </div>
+ <button type="button" id="sprint" aria-label="按住加速，拖动环顾">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+   <path d="m4.5 12 7.5-7.5 7.5 7.5M4.5 19.5 12 12l7.5 7.5"/>
+  </svg>按住加速
+ </button>
+ <button type="button" id="jump" aria-label="跳跃">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+   <path d="M12 16V3m-6 6 6-6 6 6M4 19q8 3 16 0"/>
+  </svg>跳跃
+ </button>
+</div>
+<section id="dock">
+ <div id="hint" aria-live="polite"></div>
+ <div class="glass tray">
+ <button data-icon="grid" id="browse">全部地点</button>
+ <div id="quick"></div>
+ </div>
+</section>
+<div id="trayCompact" hidden><button class="glass" id="allSmall" data-icon="grid">全部地点</button></div>
+<article id="story" hidden>
+ <img id="photo" alt="地点预览"><button class="dismiss" id="closeStory" data-icon="close" aria-label="关闭介绍"></button>
+ <div class="copy"><div class="kind" id="category"></div><h2 id="place"></h2><p id="detail"></p><small id="tip"></small>
+ <div class="actions"><button id="visit" data-icon="eye">在此环顾</button><button id="next">下一处</button></div></div>
+</article>
+<dialog id="list"><div class="inner">
+ <button class="dismiss" data-icon="close" aria-label="关闭地点列表"></button>
+ <div class="kind">汴京漫游</div><h2>全部地点</h2>
+ <label id="lookup"><i data-icon="search"></i><input id="search" type="search" placeholder="搜地点、器物或街市" aria-label="搜索地点"></label>
+ <div id="catalog"></div><p hidden id="nothing">没有找到相符的地点。试试“桥”或“茶”。</p>
+</div></dialog>
+<dialog id="guide"><div class="inner"><button class="dismiss" data-icon="close" aria-label="关闭浏览指南"></button>
+ <div class="kind">清明上河图</div><h2>浏览指南</h2>
+ <div id="tips"><div><i data-icon="cube"></i><p><b>三维探索</b>拖动环绕，滚轮或双指捏合缩放。右键拖动或双指平移，双击任意细节拉近查看。</p></div>
+ <div><i data-icon="walk"></i><p><b>自由行走</b><span class="walkHelp"><span class="desktopHelp"><strong>电脑</strong>用 WASD 或方向键移动，按住 Shift 加速，按空格跳跃。拖动鼠标或在触控板上双指滑动即可环顾。双击画面可锁定鼠标，按 Esc 释放。</span><span class="mobileHelp"><strong>触屏</strong>左手推摇杆行走，手指越过摇杆外圈就会快跑。右手滑动画面环顾，也可以按住加速键拖动，边跑边转头。轻点跳跃键越过障碍。</span></span></p></div>
+ <div><i data-icon="map"></i><p><b>俯瞰地图</b>拖动平移，滚轮或双指缩放。点地标看介绍，双击地图任意位置进入三维场景。切换到三维探索可查看地图中心。</p></div>
+ <div><i data-icon="share"></i><p><b>分享视角</b>复制链接，让朋友直接抵达你正在看的位置。按 H 隐藏或恢复界面，按 Esc 退出当前面板。</p></div></div>
+ <label class="opt"><input id="hd" type="checkbox">加载更密的柳叶与草木 <small>约 9.5 MB</small></label>
+ <p class="fine">依据北京故宫藏张择端《清明上河图》重构。桥门间距与街巷布局经过推定，外围建筑做了简化。网页使用原 Blender 网格，光照与水面由浏览器实时计算。</p>
+ <details><summary>画卷与素材来源</summary><p class="fine"><a href="https://www.dpm.org.cn/collection/paint/228226.html" target="_blank" rel="noreferrer">故宫博物院藏品说明</a> · <a href="https://www.dpm.org.cn/journal/247214.html" target="_blank" rel="noreferrer">余辉的画卷研究</a><br>纹理取自 Poly Haven 的旧木、土路、灰墙。环境声使用 OpenGameArt 的 RandomMind、Thimras、PagDev 的 CC0 录音和程序拟音。</p></details>
+</div></dialog>
+<dialog id="linkBox"><div class="inner"><button class="dismiss" data-icon="close" aria-label="关闭分享"></button><h2>分享当前视角</h2><p>复制这条链接即可分享此处的视角。</p><input id="link" aria-label="当前视角链接" readonly></div></dialog>
+<div id="toast" role="status" hidden></div>
+<audio loop id="river" preload="none" src="water.m4a"></audio>
+<script>window.asset=function(path){return path}</script><script type="module" src="app.js"></script>
+</body></html>
