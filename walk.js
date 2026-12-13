@@ -1,10 +1,9 @@
+import {readPart} from './parts.js?v=370a84769e';
 // A metric, z-up character controller. Cells contain ground, solid top and soffit
 // in centimetres. Stream 16 rows at a time so sparse streets and water take
 // very little memory, especially when the phone is also drawing the city.
 export async function loadTerrain(url,maskURL,airURL){
- const res=await fetch(url);
- if(!res.ok)throw Error('无法下载街道碰撞数据');
- const bytes=new Uint8Array(await res.arrayBuffer());
+ const bytes=new Uint8Array(await readPart(url));
  const body=new Blob([bytes]).stream();
  const reader=(bytes[0]===31&&bytes[1]===139?body.pipeThrough(new DecompressionStream('gzip')):body).getReader();
  const width=3160,height=2740,cols=Math.ceil(width/16),rows=Math.ceil(height/16);
@@ -42,9 +41,7 @@ export async function loadTerrain(url,maskURL,airURL){
   return typeof v==='number'?v:v[((y&15)<<4)+(x&15)];
  };
  if(maskURL){
-  const r=await fetch(maskURL);
-  if(!r.ok)throw Error('无法下载步行连通区域');
-  let mask=new Uint8Array(await r.arrayBuffer());
+  let mask=new Uint8Array(await readPart(maskURL));
   if(mask[0]===31&&mask[1]===139)
    mask=new Uint8Array(await new Response(new Blob([mask]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   if(mask.length!==Math.ceil(width*height/8))throw Error('连通区域不完整');
@@ -57,9 +54,7 @@ export async function loadTerrain(url,maskURL,airURL){
  if(airURL){
   // Columns are deduplicated. Stored heights resolve beams across an open
   // arch and the roof above a shop independently of the ground below it.
-  const r=await fetch(airURL);
-  if(!r.ok)throw Error('无法下载空中与水面碰撞数据');
-  let b=new Uint8Array(await r.arrayBuffer());
+  let b=new Uint8Array(await readPart(airURL));
   if(b[0]===31&&b[1]===139)b=new Uint8Array(await new Response(
     new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const data=new Uint32Array(b.buffer),W=1580,H=1370,base=4+4*data[3];

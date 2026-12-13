@@ -1,6 +1,7 @@
-import {drawHero} from './hero.js?v=666212fed0';
-import {renderer} from './engine.js?v=666212fed0';
-import {createWalker,loadTerrain} from './walk.js?v=666212fed0';
+import {readPart} from './parts.js?v=370a84769e';
+import {drawHero} from './hero.js?v=370a84769e';
+import {renderer} from './engine.js?v=370a84769e';
+import {createWalker,loadTerrain} from './walk.js?v=370a84769e';
 const $=id=>document.getElementById(id), all=s=>[...document.querySelectorAll(s)], clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), on=(id,fn)=>$(id).addEventListener('click',fn);
 const paths={
  bud:'M12 22V11M12 15C5 15 2 12 2 6C9 6 12 9 12 15M12 11Q12 2 22 2Q22 11 12 11',
@@ -33,7 +34,7 @@ const coarse=matchMedia('(pointer:coarse) and (hover:none)');
 const isHandheld=()=>coarse.matches||!!navigator.userAgentData?.mobile||(navigator.maxTouchPoints>1&&/iPhone|iPad|Android|Macintosh/.test(navigator.userAgent));
 let touch=isHandheld();
 const noMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const places=await (await fetch(asset('places.json'))).json();
+const places=await readPart(asset('places.json'),true);
 const byId=Object.fromEntries(places.map(o=>[o.id,o]));
 byId.sunyang.detail='横街上的二层酒楼门面很宽，门前竹木搭成的彩楼缀满绢花和成对的灯笼。青红两条长幡分列两旁，门边方灯箱上还写着「正店」。';
 byId.sunyang.tip='绕到侧面看看灯箱上的题字';
@@ -41,7 +42,7 @@ let graph,ready=false,failure=false,level=-1,downloading=false,mode='orbit',sele
 const world=$('world'),stage=$('stage'),splash=$('splash'),story=$('story'),ortho=$('ortho'),pressed={},pointer=new Map();
 const elements={};let gesture=null,startAt=0,lastTap=null,changed=true,toastTimer,joy=[0,0],sprinting=false,overdrive=false,buttonLook=null,blend=null,scrollTarget=null;
 let walker,spots,terrainError=false,walkHintTimer,walkReturn=null;
-const terrain=Promise.all([loadTerrain(asset('walk.bin'),asset('access.bin'),asset('air.bin')),fetch(asset('walkspots.json')).then(r=>r.json())])
+const terrain=Promise.all([loadTerrain(asset('walk.bin'),asset('access.bin'),asset('air.bin')),readPart(asset('walkspots.json'),true)])
  .then(([grid,coords])=>{walker=createWalker(grid,noMotion);spots=coords})
  .catch(error=>{terrainError=true;console.error(error)});
 const width=()=>innerWidth,height=()=>innerHeight,portrait=()=>width()<height()*.85;

@@ -1,4 +1,4 @@
-import {head,rightHand} from './hero-anatomy.js?v=666212fed0';
+import {head,rightHand} from './hero-anatomy.js?v=370a84769e';
 
 // The Wanderer. All measurements in metres, Z up, rest pose looking down +Y.
 // One indexed surface buffer for the body and one translucent pass for wakes and contact.

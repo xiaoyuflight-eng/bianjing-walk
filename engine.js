@@ -1,3 +1,4 @@
+import {readPart} from './parts.js?v=370a84769e';
 /* World-space seasonal lighting. Coordinates are Blender metres, Z up. */
 const bianLight=[
  // direction to the sun, direct radiance, ambient, horizon, zenith, extinction
@@ -628,16 +629,14 @@ export function renderer(el){
  }
  async function load(level,progress){
    if(level===0){
-    const m=await (await fetch(asset('ink.json'))).json();
+    const m=await readPart(asset('ink.json'),true);
     for(let {p,u} of [main,shadow,pick]){
       G.useProgram(p);
       if(u.boat)G.uniform2fv(u.boat,m.boats.flat());
       if(u.colors)G.uniform4fv(u.colors,m.palette.flat().map((n,i)=>i%4==3?n:n/255));
     }
    }
-   const res=await fetch(asset('bank'+level+'.bin'));
-   if(!res.ok)throw Error('分区读取失败');
-   let ab=await res.arrayBuffer();
+   let ab=await readPart(asset('bank'+level+'.bin'));
    if(new Uint8Array(ab)[0]===31&&new Uint8Array(ab)[1]===139)ab=await new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
    let off=0,last=performance.now();
    const src=new Uint8Array(ab);
